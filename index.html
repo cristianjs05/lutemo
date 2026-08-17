@@ -11,13 +11,14 @@
         .imagen-principal { width: 100%; max-width: 500px; height: 400px; object-fit: cover; border-radius: 8px; transition: opacity 0.3s ease; }
         .precio { font-size: 1.5em; color: #2c3e50; font-weight: bold; margin: 15px 0; }
         .colores { margin-top: 20px; display: flex; justify-content: center; gap: 10px; }
-        .btn-color { padding: 10px 25px; cursor: pointer; border: none; border-radius: 30px; color: white; font-weight: bold; transition: transform 0.2s; }
-        .btn-color:hover { transform: scale(1.05); }
-        .btn-negro { background-color: #222; }
-        .btn-miel { background-color: #c98a4b; }
+        .btn-color { padding: 10px 25px; cursor: pointer; border: 1px solid #333; border-radius: 30px; color: #333; font-weight: bold; transition: transform 0.2s; background: white; }
+        .btn-color:hover { transform: scale(1.05); background: #f0f0f0; }
         .galeria-modelos { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 50px; }
         .galeria-modelos img { width: 100%; height: 250px; object-fit: cover; border-radius: 8px; }
+        .mensaje-carga { text-align: center; font-size: 1.2em; color: #666; font-style: italic; }
     </style>
+    <!-- Librería para conectar con Google Sheets fácilmente -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 </head>
 <body>
     <div class="header">
@@ -25,18 +26,9 @@
         <p>Hecho a mano con los mejores materiales</p>
     </div>
 
-    <div class="producto">
-        <h2>Cosmetiquera de Viaje Premium</h2>
-        
-        <img id="img-producto" class="imagen-principal" src="https://images.unsplash.com/photo-1590736704728-f4730bb30770?q=80&w=500&auto=format&fit=crop" alt="Cosmetiquera">
-        
-        <div class="precio">$45.000 COP</div>
-        <p>Diseño elegante con doble compartimento, herrajes dorados y forro impermeable. Perfecta para llevar todos tus esenciales.</p>
-
-        <div class="colores">
-            <button class="btn-color btn-negro" onclick="cambiarColor('https://images.unsplash.com/photo-1590736704728-f4730bb30770?q=80&w=500&auto=format&fit=crop')">Negro</button>
-            <button class="btn-color btn-miel" onclick="cambiarColor('https://images.unsplash.com/photo-1584916201218-f4242ceb4809?q=80&w=500&auto=format&fit=crop')">Miel</button>
-        </div>
+    <!-- Contenedor vacío donde la magia de Google Sheets va a inyectar los productos -->
+    <div id="catalogo-dinamico">
+        <div class="mensaje-carga">Conectando con la base de datos...</div>
     </div>
 
     <h3 style="text-align: center; margin-top: 50px;">Nuestros productos en acción</h3>
@@ -47,9 +39,51 @@
     </div>
 
     <script>
-        function cambiarColor(nuevaUrl) {
-            document.getElementById('img-producto').src = nuevaUrl;
+        // Tu enlace exacto de Google Sheets
+        const urlGoogleSheet = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQCkuk79Dm0u5WZEGSqKGvj82Qp7Ihl6QUJGidFuyH2vFPfjwr_P-2ojl-DRzKjnlYLO6fElcbJV6iT/pub?output=csv";
+
+        // Función que cambia la imagen cuando el cliente hace clic en el color
+        function cambiarColor(idImagen, nuevaUrl) {
+            document.getElementById(idImagen).src = nuevaUrl;
         }
+
+        // Lee el Excel y crea los productos en la pantalla
+        Papa.parse(urlGoogleSheet, {
+            download: true,
+            header: true,
+            complete: function(resultados) {
+                const contenedorCatalogo = document.getElementById('catalogo-dinamico');
+                contenedorCatalogo.innerHTML = ''; // Borra el mensaje de "Conectando..."
+                
+                const productos = resultados.data;
+                
+                // Por cada fila en tu Excel, crea un producto
+                productos.forEach((producto, index) => {
+                    if(!producto.Nombre) return; // Si la fila está vacía, la salta
+
+                    // Crea un ID único para la foto de cada producto
+                    const idImagen = 'img-prod-' + index;
+                    
+                    const htmlProducto = `
+                        <div class="producto">
+                            <h2>${producto.Nombre}</h2>
+                            
+                            <img id="${idImagen}" class="imagen-principal" src="${producto.Color1_URL}" alt="${producto.Nombre}">
+                            
+                            <div class="precio">${producto.Precio}</div>
+                            <p>${producto.Descripcion}</p>
+
+                            <div class="colores">
+                                <button class="btn-color" onclick="cambiarColor('${idImagen}', '${producto.Color1_URL}')">${producto.Color1_Nombre}</button>
+                                <button class="btn-color" onclick="cambiarColor('${idImagen}', '${producto.Color2_URL}')">${producto.Color2_Nombre}</button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    contenedorCatalogo.innerHTML += htmlProducto;
+                });
+            }
+        });
     </script>
 </body>
 </html>
