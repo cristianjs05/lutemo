@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo Marroquinería</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; max-width: 900px; margin: auto; padding: 20px; background-color: #f8f9fa; color: #333; }
+        .header { text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 2px solid #eaeaea; }
+        .producto { background: white; border: 1px solid #eaeaea; padding: 30px; border-radius: 12px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 40px; }
+        .imagen-principal { width: 100%; max-width: 500px; height: 400px; object-fit: cover; border-radius: 8px; transition: opacity 0.3s ease; }
+        .precio { font-size: 1.5em; color: #2c3e50; font-weight: bold; margin: 15px 0; }
+        .colores { margin-top: 20px; display: flex; justify-content: center; gap: 10px; }
+        .btn-color { padding: 10px 25px; cursor: pointer; border: none; border-radius: 30px; color: white; font-weight: bold; transition: transform 0.2s; }
+        .btn-color:hover { transform: scale(1.05); }
+        .btn-negro { background-color: #222; }
+        .btn-miel { background-color: #c98a4b; }
+        .galeria-modelos { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 50px; }
+        .galeria-modelos img { width: 100%; height: 250px; object-fit: cover; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>MARROQUINERÍA EXCLUSIVA</h1>
+        <p>Hecho a mano con los mejores materiales</p>
+    </div>
+
+    <div class="producto">
+        <h2>Cosmetiquera de Viaje Premium</h2>
+        
+        <img id="img-producto" class="imagen-principal" src="https://images.unsplash.com/photo-1590736704728-f4730bb30770?q=80&w=500&auto=format&fit=crop" alt="Cosmetiquera">
+        
+        <div class="precio">$45.000 COP</div>
+        <p>Diseño elegante con doble compartimento, herrajes dorados y forro impermeable. Perfecta para llevar todos tus esenciales.</p>
+
+        <div class="colores">
+            <button class="btn-color btn-negro" onclick="cambiarColor('https://images.unsplash.com/photo-1590736704728-f4730bb30770?q=80&w=500&auto=format&fit=crop')">Negro</button>
+            <button class="btn-color btn-miel" onclick="cambiarColor('https://images.unsplash.com/photo-1584916201218-f4242ceb4809?q=80&w=500&auto=format&fit=crop')">Miel</button>
+        </div>
+    </div>
+
+    <h3 style="text-align: center; margin-top: 50px;">Nuestros productos en acción</h3>
+    <div class="galeria-modelos">
+        <img src="https://images.unsplash.com/photo-1512218168353-4cba799c8fc3?q=80&w=300&auto=format&fit=crop" alt="Modelo 1">
+        <img src="https://images.unsplash.com/photo-1492707892479-7bc8d5a4ee93?q=80&w=300&auto=format&fit=crop" alt="Modelo 2">
+        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=300&auto=format&fit=crop" alt="Modelo 3">
+    </div>
+
+    <script>
+        function cambiarColor(nuevaUrl) {
+            document.getElementById('img-producto').src = nuevaUrl;
+        }
+    </script>
+</body>
+</html>
