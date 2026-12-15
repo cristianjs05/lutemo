@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LUTEMO | Marroquinería</title>
+    <title>LUTEMO | Leather</title>
     <link rel="icon" type="image/png" href="assets/icono-lutemo.png">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,35 +31,63 @@
             line-height: 1.6;
         }
 
+        /* Encabezado fijo y más delgado */
         header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
             text-align: center;
-            padding: 40px 20px 32px;
+            padding: 18px 20px 14px;
             background: radial-gradient(circle at top center, #3E2415 0%, #26150C 60%, #170C06 100%);
             border-bottom: 2px solid #D4AF37;
+            transition: padding 0.3s ease, box-shadow 0.3s ease;
         }
 
         .logo-principal {
-            max-width: 260px;
-            width: 70%;
+            max-width: 220px;
+            width: 60%;
             height: auto;
             display: block;
-            margin: 0 auto 12px;
+            /* Márgenes negativos para recortar el espacio transparente del PNG y acercar LEATHER */
+            margin: -14px auto -10px;
             filter: brightness(0) saturate(100%) invert(82%) sepia(38%) saturate(680%) hue-rotate(6deg) brightness(102%) contrast(96%) drop-shadow(3px 1px 2px rgba(0, 0, 0, 0.65));
+            transition: max-width 0.3s ease, margin 0.3s ease;
         }
 
         .subtitulo-marca {
-            font-size: 0.85rem;
-            letter-spacing: 3.5px;
+            font-size: 0.78rem;
+            letter-spacing: 4px;
             text-transform: uppercase;
             color: #EED089;
             font-weight: 500;
             text-shadow: 2px 1px 3px rgba(0, 0, 0, 0.6);
+            max-height: 24px;
+            opacity: 1;
+            overflow: hidden;
+            transition: opacity 0.25s ease, max-height 0.3s ease, margin 0.3s ease;
+        }
+
+        /* Estado compacto al hacer scroll hacia abajo */
+        header.compacto {
+            padding: 10px 20px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        header.compacto .logo-principal {
+            max-width: 165px;
+            margin: -12px auto -12px;
+        }
+
+        header.compacto .subtitulo-marca {
+            opacity: 0;
+            max-height: 0;
+            margin: 0;
         }
 
         main {
             max-width: 1080px;
             margin: 0 auto;
-            padding: 50px 20px;
+            padding: 44px 20px 50px;
         }
 
         .titulo-seccion {
@@ -372,7 +400,7 @@
 </head>
 <body>
 
-    <header>
+    <header id="header-principal">
         <img src="assets/logo-horizontal.png" alt="LUTEMO" class="logo-principal">
         <p class="subtitulo-marca">LEATHER</p>
     </header>
@@ -415,6 +443,16 @@
     <script>
         const urlGoogleSheet = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQCkuk79Dm0u5WZEGSqKGvj82Qp7Ihl6QUJGidFuyH2vFPfjwr_P-2ojl-DRzKjnlYLO6fElcbJV6iT/pub?output=csv";
         const numeroWhatsApp = "573000000000"; // Cambia por tu número real
+
+        /* Efecto de encabezado compacto al hacer scroll */
+        const headerPrincipal = document.getElementById('header-principal');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 60) {
+                headerPrincipal.classList.add('compacto');
+            } else if (window.scrollY < 20) {
+                headerPrincipal.classList.remove('compacto');
+            }
+        });
 
         const estadoProductos = {};
         let zoomProdIdx = null;
