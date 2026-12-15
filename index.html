@@ -3,84 +3,344 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catálogo Marroquinería</title>
-    <style>
-        body { font-family: system-ui, -apple-system, sans-serif; max-width: 900px; margin: auto; padding: 20px; background-color: #f8f9fa; color: #333; }
-        .header { text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 2px solid #eaeaea; }
-        .producto { background: white; border: 1px solid #eaeaea; padding: 30px; border-radius: 12px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 40px; }
-        .imagen-principal { width: 100%; max-width: 500px; height: 400px; object-fit: cover; border-radius: 8px; transition: opacity 0.3s ease; }
-        .precio { font-size: 1.5em; color: #2c3e50; font-weight: bold; margin: 15px 0; }
-        .colores { margin-top: 20px; display: flex; justify-content: center; gap: 10px; }
-        .btn-color { padding: 10px 25px; cursor: pointer; border: 1px solid #333; border-radius: 30px; color: #333; font-weight: bold; transition: transform 0.2s; background: white; }
-        .btn-color:hover { transform: scale(1.05); background: #f0f0f0; }
-        .galeria-modelos { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 50px; }
-        .galeria-modelos img { width: 100%; height: 250px; object-fit: cover; border-radius: 8px; }
-        .mensaje-carga { text-align: center; font-size: 1.2em; color: #666; font-style: italic; }
-    </style>
-    <!-- Librería para conectar con Google Sheets fácilmente -->
+    <title>LUTEMO | Marroquinería</title>
+    <!-- Ícono en la pestaña del navegador -->
+    <link rel="icon" type="image/jpeg" href="assets/icono-lutemo.jpg">
+    
+    <!-- Tipografías acordes al estilo editorial de LUTEMO -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-</head>
-<body>
-    <div class="header">
-        <h1>MARROQUINERÍA EXCLUSIVA</h1>
-        <p>Hecho a mano con los mejores materiales</p>
-    </div>
 
-    <!-- Contenedor vacío donde la magia de Google Sheets va a inyectar los productos -->
-    <div id="catalogo-dinamico">
-        <div class="mensaje-carga">Conectando con la base de datos...</div>
-    </div>
-
-    <h3 style="text-align: center; margin-top: 50px;">Nuestros productos en acción</h3>
-    <div class="galeria-modelos">
-        <img src="https://images.unsplash.com/photo-1512218168353-4cba799c8fc3?q=80&w=300&auto=format&fit=crop" alt="Modelo 1">
-        <img src="https://images.unsplash.com/photo-1492707892479-7bc8d5a4ee93?q=80&w=300&auto=format&fit=crop" alt="Modelo 2">
-        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=300&auto=format&fit=crop" alt="Modelo 3">
-    </div>
-
-    <script>
-        // Tu enlace exacto de Google Sheets
-        const urlGoogleSheet = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQCkuk79Dm0u5WZEGSqKGvj82Qp7Ihl6QUJGidFuyH2vFPfjwr_P-2ojl-DRzKjnlYLO6fElcbJV6iT/pub?output=csv";
-
-        // Función que cambia la imagen cuando el cliente hace clic en el color
-        function cambiarColor(idImagen, nuevaUrl) {
-            document.getElementById(idImagen).src = nuevaUrl;
+    <style>
+        /* =========================================================
+           PALETA DE COLORES LUTEMO (Edita aquí a tu gusto)
+           ========================================================= */
+        :root {
+            --color-fondo: #FAF8F5;        /* Crema marfil suave */
+            --color-tarjeta: #FFFFFF;      /* Fondo de cada producto */
+            --color-texto: #1A1A1A;        /* Negro carbón elegante */
+            --color-texto-suave: #66615B;  /* Gris cálido para descripciones */
+            --color-acento: #8C6239;       /* Tono cuero / bronce sutil */
+            --color-borde: #EAE4DC;        /* Bordes delicados */
         }
 
-        // Lee el Excel y crea los productos en la pantalla
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--color-fondo);
+            color: var(--color-texto);
+            line-height: 1.6;
+        }
+
+        /* Encabezado */
+        header {
+            text-align: center;
+            padding: 36px 20px 28px;
+            border-bottom: 1px solid var(--color-borde);
+            background-color: var(--color-fondo);
+        }
+
+        .logo-principal {
+            max-width: 260px;
+            width: 70%;
+            height: auto;
+            /* Hace que el fondo blanco del JPG se funda con el color crema */
+            mix-blend-mode: multiply;
+            display: block;
+            margin: 0 auto 10px;
+        }
+
+        .subtitulo-marca {
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--color-texto-suave);
+            font-weight: 400;
+        }
+
+        /* Contenedor general */
+        main {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 50px 20px;
+        }
+
+        .titulo-seccion {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.1rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 36px;
+            letter-spacing: 1px;
+        }
+
+        /* Cuadrícula de productos */
+        #catalogo-dinamico {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 32px;
+            justify-items: center;
+        }
+
+        .producto {
+            background: var(--color-tarjeta);
+            border: 1px solid var(--color-borde);
+            border-radius: 14px;
+            padding: 24px;
+            width: 100%;
+            max-width: 460px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(26, 26, 26, 0.04);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .producto-nombre {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .imagen-principal {
+            width: 100%;
+            height: 360px;
+            object-fit: cover;
+            border-radius: 10px;
+            background-color: #F2EFEA;
+            transition: opacity 0.25s ease;
+        }
+
+        /* Selector de colores debajo de la foto */
+        .colores {
+            margin: 18px 0 14px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn-color {
+            padding: 8px 18px;
+            cursor: pointer;
+            border: 1px solid var(--color-borde);
+            border-radius: 999px;
+            background: transparent;
+            color: var(--color-texto);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-color:hover {
+            border-color: var(--color-texto);
+        }
+
+        .btn-color.activo {
+            background-color: var(--color-texto);
+            color: #FFFFFF;
+            border-color: var(--color-texto);
+        }
+
+        .precio {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--color-acento);
+            margin: 8px 0 10px;
+        }
+
+        .descripcion {
+            font-size: 0.9rem;
+            color: var(--color-texto-suave);
+            margin-bottom: 22px;
+        }
+
+        .btn-whatsapp {
+            display: inline-block;
+            width: 100%;
+            padding: 12px 20px;
+            background-color: var(--color-texto);
+            color: #FFFFFF;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-whatsapp:hover {
+            background-color: var(--color-acento);
+        }
+
+        /* Galería final con modelos */
+        .seccion-galeria {
+            margin-top: 80px;
+            padding-top: 50px;
+            border-top: 1px solid var(--color-borde);
+        }
+
+        .galeria-modelos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .galeria-modelos img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            border-radius: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .galeria-modelos img:hover {
+            transform: scale(1.02);
+        }
+
+        /* Pie de página con el ícono de la marca */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 60px;
+            border-top: 1px solid var(--color-borde);
+            color: var(--color-texto-suave);
+            font-size: 0.8rem;
+        }
+
+        .icono-footer {
+            width: 36px;
+            height: 36px;
+            mix-blend-mode: multiply;
+            margin-bottom: 10px;
+        }
+
+        .mensaje-carga {
+            text-align: center;
+            color: var(--color-texto-suave);
+            font-style: italic;
+            padding: 40px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <img src="assets/logo-horizontal.jpg" alt="LUTEMO" class="logo-principal">
+        <p class="subtitulo-marca">Marroquinería Exclusiva</p>
+    </header>
+
+    <main>
+        <h2 class="titulo-seccion">Nuestra Colección</h2>
+
+        <div id="catalogo-dinamico">
+            <div class="mensaje-carga">Cargando catálogo...</div>
+        </div>
+
+        <section class="seccion-galeria">
+            <h2 class="titulo-seccion">Nuestros productos en acción</h2>
+            <div class="galeria-modelos">
+                <!-- Luego reemplaza estas 3 rutas por tus fotos reales en assets/ -->
+                <img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=600&auto=format&fit=crop" alt="LUTEMO Modelo 1">
+                <img src="https://images.unsplash.com/photo-1492707892479-7bc8d5a4ee93?q=80&w=600&auto=format&fit=crop" alt="LUTEMO Modelo 2">
+                <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=600&auto=format&fit=crop" alt="LUTEMO Modelo 3">
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <img src="assets/icono-lutemo.jpg" alt="Emblema LUTEMO" class="icono-footer">
+        <p>© LUTEMO — Todos los derechos reservados</p>
+    </footer>
+
+    <script>
+        // 1. Tu enlace de Google Sheets
+        const urlGoogleSheet = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQCkuk79Dm0u5WZEGSqKGvj82Qp7Ihl6QUJGidFuyH2vFPfjwr_P-2ojl-DRzKjnlYLO6fElcbJV6iT/pub?output=csv";
+
+        // 2. Cambia este número por tu WhatsApp real (código 57 + tu número, sin espacios ni +)
+        const numeroWhatsApp = "573000000000";
+
+        function construirEnlaceWhatsApp(nombreProducto, colorElegido) {
+            const mensaje = `Hola LUTEMO, me interesa el modelo "${nombreProducto}" en color ${colorElegido}. ¿Me das más información?`;
+            return `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensaje)}`;
+        }
+
+        function seleccionarColor(boton, idImagen, idBtnWa, nombreProducto, colorNombre, nuevaUrl) {
+            // Cambia la imagen con una transición suave
+            const img = document.getElementById(idImagen);
+            img.style.opacity = 0.4;
+            setTimeout(() => {
+                img.src = nuevaUrl;
+                img.style.opacity = 1;
+            }, 120);
+
+            // Actualiza el botón activo
+            const contenedorBotones = boton.parentElement;
+            contenedorBotones.querySelectorAll('.btn-color').forEach(b => b.classList.remove('activo'));
+            boton.classList.add('activo');
+
+            // Actualiza el mensaje del botón de WhatsApp con el color seleccionado
+            const btnWa = document.getElementById(idBtnWa);
+            btnWa.href = construirEnlaceWhatsApp(nombreProducto, colorNombre);
+        }
+
         Papa.parse(urlGoogleSheet, {
             download: true,
             header: true,
             complete: function(resultados) {
-                const contenedorCatalogo = document.getElementById('catalogo-dinamico');
-                contenedorCatalogo.innerHTML = ''; // Borra el mensaje de "Conectando..."
-                
-                const productos = resultados.data;
-                
-                // Por cada fila en tu Excel, crea un producto
-                productos.forEach((producto, index) => {
-                    if(!producto.Nombre) return; // Si la fila está vacía, la salta
+                const contenedor = document.getElementById('catalogo-dinamico');
+                contenedor.innerHTML = '';
 
-                    // Crea un ID único para la foto de cada producto
-                    const idImagen = 'img-prod-' + index;
-                    
+                resultados.data.forEach((producto, index) => {
+                    if (!producto.Nombre) return;
+
+                    // Recolecta automáticamente hasta 4 colores si existen en tu Sheet
+                    const colores = [];
+                    for (let i = 1; i <= 4; i++) {
+                        const nombreCol = producto[`Color${i}_Nombre`];
+                        const urlCol = producto[`Color${i}_URL`];
+                        if (nombreCol && urlCol) {
+                            colores.push({ nombre: nombreCol.trim(), url: urlCol.trim() });
+                        }
+                    }
+
+                    if (colores.length === 0) return;
+
+                    const idImagen = `img-prod-${index}`;
+                    const idBtnWa = `wa-prod-${index}`;
+
+                    const botonesHtml = colores.map((c, idx) => `
+                        <button 
+                            class="btn-color ${idx === 0 ? 'activo' : ''}" 
+                            onclick="seleccionarColor(this, '${idImagen}', '${idBtnWa}', '${producto.Nombre.replace(/'/g, "\\'")}', '${c.nombre.replace(/'/g, "\\'")}', '${c.url}')">
+                            ${c.nombre}
+                        </button>
+                    `).join('');
+
                     const htmlProducto = `
-                        <div class="producto">
-                            <h2>${producto.Nombre}</h2>
-                            
-                            <img id="${idImagen}" class="imagen-principal" src="${producto.Color1_URL}" alt="${producto.Nombre}">
-                            
-                            <div class="precio">${producto.Precio}</div>
-                            <p>${producto.Descripcion}</p>
-
-                            <div class="colores">
-                                <button class="btn-color" onclick="cambiarColor('${idImagen}', '${producto.Color1_URL}')">${producto.Color1_Nombre}</button>
-                                <button class="btn-color" onclick="cambiarColor('${idImagen}', '${producto.Color2_URL}')">${producto.Color2_Nombre}</button>
+                        <article class="producto">
+                            <div>
+                                <h3 class="producto-nombre">${producto.Nombre}</h3>
+                                <img id="${idImagen}" class="imagen-principal" src="${colores[0].url}" alt="${producto.Nombre}">
+                                <div class="colores">${botonesHtml}</div>
+                                <div class="precio">${producto.Precio}</div>
+                                <p class="descripcion">${producto.Descripcion}</p>
                             </div>
-                        </div>
+                            <a id="${idBtnWa}" class="btn-whatsapp" href="${construirEnlaceWhatsApp(producto.Nombre, colores[0].nombre)}" target="_blank" rel="noopener">
+                                Consultar por WhatsApp
+                            </a>
+                        </article>
                     `;
-                    
-                    contenedorCatalogo.innerHTML += htmlProducto;
+
+                    contenedor.innerHTML += htmlProducto;
                 });
             }
         });
