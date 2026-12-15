@@ -34,8 +34,8 @@
         header {
             text-align: center;
             padding: 40px 20px 32px;
-            /* Marrón cuero cálido */
-            background: radial-gradient(circle at top center, #7A4E2D 0%, #5C3820 60%, #452916 100%);
+            /* Marrón oscuro profundo (espresso) para resaltar el dorado */
+            background: radial-gradient(circle at top center, #3E2415 0%, #26150C 60%, #170C06 100%);
             border-bottom: 2px solid #D4AF37;
         }
 
@@ -45,19 +45,17 @@
             height: auto;
             display: block;
             margin: 0 auto 12px;
-            /* Dorado más cálido sobre el JPG actual */
-            filter: invert(1) contrast(1.15) brightness(0.82) sepia(1) saturate(3.2) hue-rotate(8deg) brightness(1.05);
-            mix-blend-mode: screen;
+            /* Dorado más brillante sobre el fondo oscuro (para logo-horizontal.jpg) */
+            filter: brightness(0) saturate(100%) invert(82%) sepia(38%) saturate(680%) hue-rotate(6deg) brightness(102%) contrast(96%) drop-shadow(3px 1px 2px rgba(0, 0, 0, 0.65));
         }
 
         .subtitulo-marca {
             font-size: 0.85rem;
             letter-spacing: 3.5px;
             text-transform: uppercase;
-            color: #E8C77B;
+            color: #EED089;
             font-weight: 500;
-            /* Sombra leve hacia la derecha */
-            text-shadow: 2px 1px 3px rgba(0, 0, 0, 0.45);
+            text-shadow: 2px 1px 3px rgba(0, 0, 0, 0.6);
         }
 
         main {
