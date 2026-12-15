@@ -4,10 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LUTEMO | Marroquinería</title>
-    <!-- Ícono en la pestaña del navegador -->
-    <link rel="icon" type="image/jpeg" href="assets/icono-lutemo.jpg">
+    <link rel="icon" type="image/png" href="assets/icono-lutemo.png">
     
-    <!-- Tipografías acordes al estilo editorial de LUTEMO -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -15,16 +13,13 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 
     <style>
-        /* =========================================================
-           PALETA DE COLORES LUTEMO (Edita aquí a tu gusto)
-           ========================================================= */
         :root {
-            --color-fondo: #FAF8F5;        /* Crema marfil suave */
-            --color-tarjeta: #FFFFFF;      /* Fondo de cada producto */
-            --color-texto: #1A1A1A;        /* Negro carbón elegante */
-            --color-texto-suave: #66615B;  /* Gris cálido para descripciones */
-            --color-acento: #8C6239;       /* Tono cuero / bronce sutil */
-            --color-borde: #EAE4DC;        /* Bordes delicados */
+            --color-fondo: #FAF8F5;
+            --color-tarjeta: #FFFFFF;
+            --color-texto: #1A1A1A;
+            --color-texto-suave: #66615B;
+            --color-acento: #8C6239;
+            --color-borde: #EAE4DC;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -36,7 +31,6 @@
             line-height: 1.6;
         }
 
-        /* Encabezado */
         header {
             text-align: center;
             padding: 36px 20px 28px;
@@ -48,7 +42,6 @@
             max-width: 260px;
             width: 70%;
             height: auto;
-            /* Hace que el fondo blanco del JPG se funda con el color crema */
             mix-blend-mode: multiply;
             display: block;
             margin: 0 auto 10px;
@@ -62,7 +55,6 @@
             font-weight: 400;
         }
 
-        /* Contenedor general */
         main {
             max-width: 1080px;
             margin: 0 auto;
@@ -78,7 +70,6 @@
             letter-spacing: 1px;
         }
 
-        /* Cuadrícula de productos */
         #catalogo-dinamico {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -107,41 +98,95 @@
             margin-bottom: 16px;
         }
 
+        /* Contenedor de imagen con flechas */
+        .visor-imagen {
+            position: relative;
+            width: 100%;
+        }
+
         .imagen-principal {
             width: 100%;
             height: 360px;
             object-fit: cover;
             border-radius: 10px;
             background-color: #F2EFEA;
-            transition: opacity 0.25s ease;
+            transition: opacity 0.2s ease;
+            display: block;
         }
 
-        /* Selector de colores debajo de la foto */
+        .btn-flecha {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.85);
+            color: var(--color-texto);
+            border: 1px solid var(--color-borde);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease;
+        }
+
+        .btn-flecha:hover { background: #FFFFFF; }
+        .btn-flecha.izq { left: 10px; }
+        .btn-flecha.der { right: 10px; }
+
+        /* Miniaturas debajo de la foto principal */
+        .miniaturas {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .miniatura {
+            width: 54px;
+            height: 54px;
+            object-fit: cover;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            opacity: 0.65;
+            transition: all 0.2s ease;
+        }
+
+        .miniatura:hover { opacity: 1; }
+        .miniatura.activa {
+            border-color: var(--color-texto);
+            opacity: 1;
+        }
+
+        .oculto { display: none !important; }
+
         .colores {
             margin: 18px 0 14px;
             display: flex;
             justify-content: center;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
         }
 
         .btn-color {
-            padding: 8px 18px;
+            padding: 8px 16px;
             cursor: pointer;
             border: 1px solid var(--color-borde);
             border-radius: 999px;
             background: transparent;
             color: var(--color-texto);
             font-family: 'Montserrat', sans-serif;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             font-weight: 500;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             transition: all 0.2s ease;
         }
 
-        .btn-color:hover {
-            border-color: var(--color-texto);
-        }
+        .btn-color:hover { border-color: var(--color-texto); }
 
         .btn-color.activo {
             background-color: var(--color-texto);
@@ -177,11 +222,8 @@
             transition: background-color 0.2s ease;
         }
 
-        .btn-whatsapp:hover {
-            background-color: var(--color-acento);
-        }
+        .btn-whatsapp:hover { background-color: var(--color-acento); }
 
-        /* Galería final con modelos */
         .seccion-galeria {
             margin-top: 80px;
             padding-top: 50px;
@@ -202,11 +244,8 @@
             transition: transform 0.3s ease;
         }
 
-        .galeria-modelos img:hover {
-            transform: scale(1.02);
-        }
+        .galeria-modelos img:hover { transform: scale(1.02); }
 
-        /* Pie de página con el ícono de la marca */
         footer {
             text-align: center;
             padding: 40px 20px;
@@ -248,7 +287,6 @@
         <section class="seccion-galeria">
             <h2 class="titulo-seccion">Nuestros productos en acción</h2>
             <div class="galeria-modelos">
-                <!-- Luego reemplaza estas 3 rutas por tus fotos reales en assets/ -->
                 <img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=600&auto=format&fit=crop" alt="LUTEMO Modelo 1">
                 <img src="https://images.unsplash.com/photo-1492707892479-7bc8d5a4ee93?q=80&w=600&auto=format&fit=crop" alt="LUTEMO Modelo 2">
                 <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=600&auto=format&fit=crop" alt="LUTEMO Modelo 3">
@@ -257,39 +295,86 @@
     </main>
 
     <footer>
-        <img src="assets/icono-lutemo.jpg" alt="Emblema LUTEMO" class="icono-footer">
+        <img src="assets/icono-lutemo.png" alt="Emblema LUTEMO" class="icono-footer">
         <p>© LUTEMO — Todos los derechos reservados</p>
     </footer>
 
     <script>
-        // 1. Tu enlace de Google Sheets
         const urlGoogleSheet = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQCkuk79Dm0u5WZEGSqKGvj82Qp7Ihl6QUJGidFuyH2vFPfjwr_P-2ojl-DRzKjnlYLO6fElcbJV6iT/pub?output=csv";
+        const numeroWhatsApp = "573000000000"; // Cambia por tu número real
 
-        // 2. Cambia este número por tu WhatsApp real (código 57 + tu número, sin espacios ni +)
-        const numeroWhatsApp = "573000000000";
+        // Guarda el estado de cada producto (colores, fotos y selección actual)
+        const estadoProductos = {};
 
         function construirEnlaceWhatsApp(nombreProducto, colorElegido) {
             const mensaje = `Hola LUTEMO, me interesa el modelo "${nombreProducto}" en color ${colorElegido}. ¿Me das más información?`;
             return `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensaje)}`;
         }
 
-        function seleccionarColor(boton, idImagen, idBtnWa, nombreProducto, colorNombre, nuevaUrl) {
-            // Cambia la imagen con una transición suave
-            const img = document.getElementById(idImagen);
+        function actualizarVistaProducto(prodIdx) {
+            const prod = estadoProductos[prodIdx];
+            const colorActual = prod.colores[prod.colorIdx];
+            const fotos = colorActual.fotos;
+            const fotoActual = fotos[prod.fotoIdx];
+
+            // 1. Cambia imagen principal con transición suave
+            const img = document.getElementById(`img-prod-${prodIdx}`);
             img.style.opacity = 0.4;
             setTimeout(() => {
-                img.src = nuevaUrl;
+                img.src = fotoActual;
                 img.style.opacity = 1;
-            }, 120);
+            }, 100);
 
-            // Actualiza el botón activo
-            const contenedorBotones = boton.parentElement;
-            contenedorBotones.querySelectorAll('.btn-color').forEach(b => b.classList.remove('activo'));
-            boton.classList.add('activo');
+            // 2. Muestra u oculta flechas y miniaturas según la cantidad de fotos
+            const flechaIzq = document.getElementById(`prev-prod-${prodIdx}`);
+            const flechaDer = document.getElementById(`next-prod-${prodIdx}`);
+            const contMiniaturas = document.getElementById(`minis-prod-${prodIdx}`);
 
-            // Actualiza el mensaje del botón de WhatsApp con el color seleccionado
-            const btnWa = document.getElementById(idBtnWa);
-            btnWa.href = construirEnlaceWhatsApp(nombreProducto, colorNombre);
+            if (fotos.length > 1) {
+                flechaIzq.classList.remove('oculto');
+                flechaDer.classList.remove('oculto');
+                contMiniaturas.classList.remove('oculto');
+                contMiniaturas.innerHTML = fotos.map((url, fIdx) => `
+                    <img 
+                        src="${url}" 
+                        class="miniatura ${fIdx === prod.fotoIdx ? 'activa' : ''}" 
+                        onclick="seleccionarFoto(${prodIdx}, ${fIdx})"
+                        alt="Vista ${fIdx + 1}">
+                `).join('');
+            } else {
+                flechaIzq.classList.add('oculto');
+                flechaDer.classList.add('oculto');
+                contMiniaturas.classList.add('oculto');
+                contMiniaturas.innerHTML = '';
+            }
+
+            // 3. Actualiza botones de color activos
+            const contColores = document.getElementById(`colores-prod-${prodIdx}`);
+            contColores.querySelectorAll('.btn-color').forEach((btn, cIdx) => {
+                btn.classList.toggle('activo', cIdx === prod.colorIdx);
+            });
+
+            // 4. Actualiza el enlace de WhatsApp
+            const btnWa = document.getElementById(`wa-prod-${prodIdx}`);
+            btnWa.href = construirEnlaceWhatsApp(prod.nombre, colorActual.nombre);
+        }
+
+        function seleccionarColor(prodIdx, colorIdx) {
+            estadoProductos[prodIdx].colorIdx = colorIdx;
+            estadoProductos[prodIdx].fotoIdx = 0; // Reinicia a la primera foto del nuevo color
+            actualizarVistaProducto(prodIdx);
+        }
+
+        function seleccionarFoto(prodIdx, fotoIdx) {
+            estadoProductos[prodIdx].fotoIdx = fotoIdx;
+            actualizarVistaProducto(prodIdx);
+        }
+
+        function moverFoto(prodIdx, direccion) {
+            const prod = estadoProductos[prodIdx];
+            const total = prod.colores[prod.colorIdx].fotos.length;
+            prod.fotoIdx = (prod.fotoIdx + direccion + total) % total;
+            actualizarVistaProducto(prodIdx);
         }
 
         Papa.parse(urlGoogleSheet, {
@@ -302,25 +387,31 @@
                 resultados.data.forEach((producto, index) => {
                     if (!producto.Nombre) return;
 
-                    // Recolecta automáticamente hasta 4 colores si existen en tu Sheet
+                    // Lee automáticamente hasta 6 colores
                     const colores = [];
-                    for (let i = 1; i <= 4; i++) {
+                    for (let i = 1; i <= 6; i++) {
                         const nombreCol = producto[`Color${i}_Nombre`];
                         const urlCol = producto[`Color${i}_URL`];
                         if (nombreCol && urlCol) {
-                            colores.push({ nombre: nombreCol.trim(), url: urlCol.trim() });
+                            // Permite varias fotos separadas por "|"
+                            const listaFotos = urlCol.split('|').map(u => u.trim()).filter(Boolean);
+                            if (listaFotos.length > 0) {
+                                colores.push({ nombre: nombreCol.trim(), fotos: listaFotos });
+                            }
                         }
                     }
 
                     if (colores.length === 0) return;
 
-                    const idImagen = `img-prod-${index}`;
-                    const idBtnWa = `wa-prod-${index}`;
+                    estadoProductos[index] = {
+                        nombre: producto.Nombre.trim(),
+                        colores: colores,
+                        colorIdx: 0,
+                        fotoIdx: 0
+                    };
 
-                    const botonesHtml = colores.map((c, idx) => `
-                        <button 
-                            class="btn-color ${idx === 0 ? 'activo' : ''}" 
-                            onclick="seleccionarColor(this, '${idImagen}', '${idBtnWa}', '${producto.Nombre.replace(/'/g, "\\'")}', '${c.nombre.replace(/'/g, "\\'")}', '${c.url}')">
+                    const botonesHtml = colores.map((c, cIdx) => `
+                        <button class="btn-color ${cIdx === 0 ? 'activo' : ''}" onclick="seleccionarColor(${index}, ${cIdx})">
                             ${c.nombre}
                         </button>
                     `).join('');
@@ -329,18 +420,24 @@
                         <article class="producto">
                             <div>
                                 <h3 class="producto-nombre">${producto.Nombre}</h3>
-                                <img id="${idImagen}" class="imagen-principal" src="${colores[0].url}" alt="${producto.Nombre}">
-                                <div class="colores">${botonesHtml}</div>
+                                <div class="visor-imagen">
+                                    <button id="prev-prod-${index}" class="btn-flecha izq oculto" onclick="moverFoto(${index}, -1)" aria-label="Anterior">‹</button>
+                                    <img id="img-prod-${index}" class="imagen-principal" src="${colores[0].fotos[0]}" alt="${producto.Nombre}">
+                                    <button id="next-prod-${index}" class="btn-flecha der oculto" onclick="moverFoto(${index}, 1)" aria-label="Siguiente">›</button>
+                                </div>
+                                <div id="minis-prod-${index}" class="miniaturas oculto"></div>
+                                <div id="colores-prod-${index}" class="colores">${botonesHtml}</div>
                                 <div class="precio">${producto.Precio}</div>
                                 <p class="descripcion">${producto.Descripcion}</p>
                             </div>
-                            <a id="${idBtnWa}" class="btn-whatsapp" href="${construirEnlaceWhatsApp(producto.Nombre, colores[0].nombre)}" target="_blank" rel="noopener">
+                            <a id="wa-prod-${index}" class="btn-whatsapp" href="${construirEnlaceWhatsApp(producto.Nombre, colores[0].nombre)}" target="_blank" rel="noopener">
                                 Consultar por WhatsApp
                             </a>
                         </article>
                     `;
 
                     contenedor.innerHTML += htmlProducto;
+                    actualizarVistaProducto(index);
                 });
             }
         });
