@@ -98,7 +98,6 @@
             margin-bottom: 16px;
         }
 
-        /* Contenedor de imagen con flechas */
         .visor-imagen {
             position: relative;
             width: 100%;
@@ -112,6 +111,25 @@
             background-color: #F2EFEA;
             transition: opacity 0.2s ease;
             display: block;
+            cursor: zoom-in;
+        }
+
+        .indicador-zoom {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(26, 26, 26, 0.65);
+            color: #FFFFFF;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            pointer-events: none;
         }
 
         .btn-flecha {
@@ -130,13 +148,13 @@
             align-items: center;
             justify-content: center;
             transition: background 0.2s ease;
+            z-index: 2;
         }
 
         .btn-flecha:hover { background: #FFFFFF; }
         .btn-flecha.izq { left: 10px; }
         .btn-flecha.der { right: 10px; }
 
-        /* Miniaturas debajo de la foto principal */
         .miniaturas {
             display: flex;
             justify-content: center;
@@ -224,6 +242,87 @@
 
         .btn-whatsapp:hover { background-color: var(--color-acento); }
 
+        /* Modal Lightbox con Zoom */
+        .modal-zoom {
+            position: fixed;
+            inset: 0;
+            background: rgba(18, 18, 18, 0.92);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-cerrar {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            background: transparent;
+            border: none;
+            color: #FFFFFF;
+            font-size: 2.2rem;
+            cursor: pointer;
+            line-height: 1;
+            z-index: 1002;
+        }
+
+        .modal-contenedor-img {
+            position: relative;
+            max-width: 90vw;
+            max-height: 80vh;
+            overflow: hidden;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #zoom-img {
+            max-width: 90vw;
+            max-height: 80vh;
+            object-fit: contain;
+            cursor: zoom-in;
+            transition: transform 0.25s ease;
+            user-select: none;
+        }
+
+        #zoom-img.ampliada {
+            transform: scale(2.1);
+            cursor: zoom-out;
+        }
+
+        .modal-flecha {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.18);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1002;
+        }
+
+        .modal-flecha:hover { background: rgba(255, 255, 255, 0.35); }
+        .modal-flecha.izq { left: 20px; }
+        .modal-flecha.der { right: 20px; }
+
+        .modal-pie {
+            color: #EAE4DC;
+            font-size: 0.85rem;
+            margin-top: 14px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
         .seccion-galeria {
             margin-top: 80px;
             padding-top: 50px;
@@ -299,12 +398,25 @@
         <p>© LUTEMO — Todos los derechos reservados</p>
     </footer>
 
+    <!-- Ventana de Zoom -->
+    <div id="modal-zoom" class="modal-zoom oculto" onclick="cerrarZoomFondo(event)">
+        <button class="modal-cerrar" onclick="cerrarZoom()" aria-label="Cerrar">&times;</button>
+        <button id="modal-prev" class="modal-flecha izq oculto" onclick="moverFotoZoom(-1)" aria-label="Anterior">‹</button>
+        
+        <div class="modal-contenedor-img">
+            <img id="zoom-img" src="" alt="Vista ampliada" onclick="toggleZoomImagen(event)" onmousemove="moverLupa(event)">
+        </div>
+
+        <button id="modal-next" class="modal-flecha der oculto" onclick="moverFotoZoom(1)" aria-label="Siguiente">›</button>
+        <div id="modal-pie" class="modal-pie"></div>
+    </div>
+
     <script>
         const urlGoogleSheet = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQCkuk79Dm0u5WZEGSqKGvj82Qp7Ihl6QUJGidFuyH2vFPfjwr_P-2ojl-DRzKjnlYLO6fElcbJV6iT/pub?output=csv";
         const numeroWhatsApp = "573000000000"; // Cambia por tu número real
 
-        // Guarda el estado de cada producto (colores, fotos y selección actual)
         const estadoProductos = {};
+        let zoomProdIdx = null;
 
         function construirEnlaceWhatsApp(nombreProducto, colorElegido) {
             const mensaje = `Hola LUTEMO, me interesa el modelo "${nombreProducto}" en color ${colorElegido}. ¿Me das más información?`;
@@ -317,7 +429,6 @@
             const fotos = colorActual.fotos;
             const fotoActual = fotos[prod.fotoIdx];
 
-            // 1. Cambia imagen principal con transición suave
             const img = document.getElementById(`img-prod-${prodIdx}`);
             img.style.opacity = 0.4;
             setTimeout(() => {
@@ -325,7 +436,6 @@
                 img.style.opacity = 1;
             }, 100);
 
-            // 2. Muestra u oculta flechas y miniaturas según la cantidad de fotos
             const flechaIzq = document.getElementById(`prev-prod-${prodIdx}`);
             const flechaDer = document.getElementById(`next-prod-${prodIdx}`);
             const contMiniaturas = document.getElementById(`minis-prod-${prodIdx}`);
@@ -348,20 +458,18 @@
                 contMiniaturas.innerHTML = '';
             }
 
-            // 3. Actualiza botones de color activos
             const contColores = document.getElementById(`colores-prod-${prodIdx}`);
             contColores.querySelectorAll('.btn-color').forEach((btn, cIdx) => {
                 btn.classList.toggle('activo', cIdx === prod.colorIdx);
             });
 
-            // 4. Actualiza el enlace de WhatsApp
             const btnWa = document.getElementById(`wa-prod-${prodIdx}`);
             btnWa.href = construirEnlaceWhatsApp(prod.nombre, colorActual.nombre);
         }
 
         function seleccionarColor(prodIdx, colorIdx) {
             estadoProductos[prodIdx].colorIdx = colorIdx;
-            estadoProductos[prodIdx].fotoIdx = 0; // Reinicia a la primera foto del nuevo color
+            estadoProductos[prodIdx].fotoIdx = 0;
             actualizarVistaProducto(prodIdx);
         }
 
@@ -377,6 +485,74 @@
             actualizarVistaProducto(prodIdx);
         }
 
+        /* Funciones del visor de Zoom */
+        function abrirZoom(prodIdx) {
+            zoomProdIdx = prodIdx;
+            document.getElementById('modal-zoom').classList.remove('oculto');
+            document.body.style.overflow = 'hidden';
+            actualizarModalZoom();
+        }
+
+        function cerrarZoom() {
+            zoomProdIdx = null;
+            document.getElementById('modal-zoom').classList.add('oculto');
+            document.getElementById('zoom-img').classList.remove('ampliada');
+            document.body.style.overflow = '';
+        }
+
+        function cerrarZoomFondo(event) {
+            if (event.target.id === 'modal-zoom') cerrarZoom();
+        }
+
+        function actualizarModalZoom() {
+            if (zoomProdIdx === null) return;
+            const prod = estadoProductos[zoomProdIdx];
+            const colorActual = prod.colores[prod.colorIdx];
+            const fotos = colorActual.fotos;
+            const zoomImg = document.getElementById('zoom-img');
+
+            zoomImg.classList.remove('ampliada');
+            zoomImg.style.transformOrigin = 'center center';
+            zoomImg.src = fotos[prod.fotoIdx];
+
+            document.getElementById('modal-pie').textContent =
+                `${prod.nombre} · ${colorActual.nombre} (${prod.fotoIdx + 1}/${fotos.length}) — Haz clic en la imagen para acercar`;
+
+            document.getElementById('modal-prev').classList.toggle('oculto', fotos.length <= 1);
+            document.getElementById('modal-next').classList.toggle('oculto', fotos.length <= 1);
+        }
+
+        function moverFotoZoom(direccion) {
+            if (zoomProdIdx === null) return;
+            moverFoto(zoomProdIdx, direccion);
+            actualizarModalZoom();
+        }
+
+        function toggleZoomImagen(event) {
+            const img = event.currentTarget;
+            const rect = img.getBoundingClientRect();
+            const x = ((event.clientX - rect.left) / rect.width) * 100;
+            const y = ((event.clientY - rect.top) / rect.height) * 100;
+            img.style.transformOrigin = `${x}% ${y}%`;
+            img.classList.toggle('ampliada');
+        }
+
+        function moverLupa(event) {
+            const img = event.currentTarget;
+            if (!img.classList.contains('ampliada')) return;
+            const rect = img.getBoundingClientRect();
+            const x = ((event.clientX - rect.left) / rect.width) * 100;
+            const y = ((event.clientY - rect.top) / rect.height) * 100;
+            img.style.transformOrigin = `${x}% ${y}%`;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (zoomProdIdx === null) return;
+            if (e.key === 'Escape') cerrarZoom();
+            if (e.key === 'ArrowLeft') moverFotoZoom(-1);
+            if (e.key === 'ArrowRight') moverFotoZoom(1);
+        });
+
         Papa.parse(urlGoogleSheet, {
             download: true,
             header: true,
@@ -387,13 +563,11 @@
                 resultados.data.forEach((producto, index) => {
                     if (!producto.Nombre) return;
 
-                    // Lee automáticamente hasta 6 colores
                     const colores = [];
                     for (let i = 1; i <= 6; i++) {
                         const nombreCol = producto[`Color${i}_Nombre`];
                         const urlCol = producto[`Color${i}_URL`];
                         if (nombreCol && urlCol) {
-                            // Permite varias fotos separadas por "|"
                             const listaFotos = urlCol.split('|').map(u => u.trim()).filter(Boolean);
                             if (listaFotos.length > 0) {
                                 colores.push({ nombre: nombreCol.trim(), fotos: listaFotos });
@@ -422,7 +596,8 @@
                                 <h3 class="producto-nombre">${producto.Nombre}</h3>
                                 <div class="visor-imagen">
                                     <button id="prev-prod-${index}" class="btn-flecha izq oculto" onclick="moverFoto(${index}, -1)" aria-label="Anterior">‹</button>
-                                    <img id="img-prod-${index}" class="imagen-principal" src="${colores[0].fotos[0]}" alt="${producto.Nombre}">
+                                    <img id="img-prod-${index}" class="imagen-principal" src="${colores[0].fotos[0]}" alt="${producto.Nombre}" onclick="abrirZoom(${index})">
+                                    <span class="indicador-zoom" aria-hidden="true">🔍</span>
                                     <button id="next-prod-${index}" class="btn-flecha der oculto" onclick="moverFoto(${index}, 1)" aria-label="Siguiente">›</button>
                                 </div>
                                 <div id="minis-prod-${index}" class="miniaturas oculto"></div>
