@@ -106,10 +106,10 @@
 
         .imagen-principal {
             width: 100%;
-            height: 360px;
-            object-fit: cover;
+            height: 300px;
+            object-fit: contain;
             border-radius: 10px;
-            background-color: #F2EFEA;
+            background-color: #EAE7E1;
             transition: opacity 0.2s ease;
             display: block;
             cursor: zoom-in;
@@ -424,18 +424,23 @@
             return `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensaje)}`;
         }
 
-        function actualizarVistaProducto(prodIdx) {
+        function actualizarVistaProducto(prodIdx, esInicial = false) {
             const prod = estadoProductos[prodIdx];
             const colorActual = prod.colores[prod.colorIdx];
             const fotos = colorActual.fotos;
             const fotoActual = fotos[prod.fotoIdx];
 
             const img = document.getElementById(`img-prod-${prodIdx}`);
-            img.style.opacity = 0.4;
-            setTimeout(() => {
+            if (esInicial) {
                 img.src = fotoActual;
                 img.style.opacity = 1;
-            }, 100);
+            } else {
+                img.style.opacity = 0.4;
+                setTimeout(() => {
+                    img.src = fotoActual;
+                    img.style.opacity = 1;
+                }, 100);
+            }
 
             const flechaIzq = document.getElementById(`prev-prod-${prodIdx}`);
             const flechaDer = document.getElementById(`next-prod-${prodIdx}`);
@@ -611,8 +616,8 @@
                         </article>
                     `;
 
-                    contenedor.innerHTML += htmlProducto;
-                    actualizarVistaProducto(index);
+                    contenedor.insertAdjacentHTML('beforeend', htmlProducto);
+                    actualizarVistaProducto(index, true);
                 });
             }
         });
