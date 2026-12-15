@@ -157,3 +157,465 @@
         .btn-flecha.der { right: 10px; }
 
         .miniaturas {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .miniatura {
+            width: 54px;
+            height: 54px;
+            object-fit: cover;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            opacity: 0.65;
+            transition: all 0.2s ease;
+        }
+
+        .miniatura:hover { opacity: 1; }
+        .miniatura.activa {
+            border-color: var(--color-texto);
+            opacity: 1;
+        }
+
+        .oculto { display: none !important; }
+
+        .colores {
+            margin: 18px 0 14px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-color {
+            padding: 8px 16px;
+            cursor: pointer;
+            border: 1px solid var(--color-borde);
+            border-radius: 999px;
+            background: transparent;
+            color: var(--color-texto);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.4px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-color:hover { border-color: var(--color-texto); }
+
+        .btn-color.activo {
+            background-color: var(--color-texto);
+            color: #FFFFFF;
+            border-color: var(--color-texto);
+        }
+
+        .precio {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--color-acento);
+            margin: 8px 0 10px;
+        }
+
+        .descripcion {
+            font-size: 0.9rem;
+            color: var(--color-texto-suave);
+            margin-bottom: 22px;
+        }
+
+        .btn-whatsapp {
+            display: inline-block;
+            width: 100%;
+            padding: 12px 20px;
+            background-color: var(--color-texto);
+            color: #FFFFFF;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-whatsapp:hover { background-color: var(--color-acento); }
+
+        /* Modal Lightbox con Zoom */
+        .modal-zoom {
+            position: fixed;
+            inset: 0;
+            background: rgba(18, 18, 18, 0.92);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-cerrar {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            background: transparent;
+            border: none;
+            color: #FFFFFF;
+            font-size: 2.2rem;
+            cursor: pointer;
+            line-height: 1;
+            z-index: 1002;
+        }
+
+        .modal-contenedor-img {
+            position: relative;
+            max-width: 90vw;
+            max-height: 80vh;
+            overflow: hidden;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #zoom-img {
+            max-width: 90vw;
+            max-height: 80vh;
+            object-fit: contain;
+            cursor: zoom-in;
+            transition: transform 0.25s ease;
+            user-select: none;
+        }
+
+        #zoom-img.ampliada {
+            transform: scale(2.1);
+            cursor: zoom-out;
+        }
+
+        .modal-flecha {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.18);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1002;
+        }
+
+        .modal-flecha:hover { background: rgba(255, 255, 255, 0.35); }
+        .modal-flecha.izq { left: 20px; }
+        .modal-flecha.der { right: 20px; }
+
+        .modal-pie {
+            color: #EAE4DC;
+            font-size: 0.85rem;
+            margin-top: 14px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .seccion-galeria {
+            margin-top: 80px;
+            padding-top: 50px;
+            border-top: 1px solid var(--color-borde);
+        }
+
+        .galeria-modelos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .galeria-modelos img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            border-radius: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .galeria-modelos img:hover { transform: scale(1.02); }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 60px;
+            border-top: 1px solid var(--color-borde);
+            color: var(--color-texto-suave);
+            font-size: 0.8rem;
+        }
+
+        .icono-footer {
+            width: 36px;
+            height: 36px;
+            mix-blend-mode: multiply;
+            margin-bottom: 10px;
+        }
+
+        .mensaje-carga {
+            text-align: center;
+            color: var(--color-texto-suave);
+            font-style: italic;
+            padding: 40px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <img src="assets/logo-horizontal.png" alt="LUTEMO" class="logo-principal">
+        <p class="subtitulo-marca">Marroquinería Exclusiva</p>
+    </header>
+
+    <main>
+        <h2 class="titulo-seccion">Nuestra Colección</h2>
+
+        <div id="catalogo-dinamico">
+            <div class="mensaje-carga">Cargando catálogo...</div>
+        </div>
+
+        <section class="seccion-galeria">
+            <h2 class="titulo-seccion">Nuestros productos en acción</h2>
+            <div class="galeria-modelos">
+                <img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=600&auto=format&fit=crop" alt="LUTEMO Modelo 1">
+                <img src="https://images.unsplash.com/photo-1492707892479-7bc8d5a4ee93?q=80&w=600&auto=format&fit=crop" alt="LUTEMO Modelo 2">
+                <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=600&auto=format&fit=crop" alt="LUTEMO Modelo 3">
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <img src="assets/icono-lutemo.png" alt="Emblema LUTEMO" class="icono-footer">
+        <p>© LUTEMO — Todos los derechos reservados</p>
+    </footer>
+
+    <!-- Ventana de Zoom -->
+    <div id="modal-zoom" class="modal-zoom oculto" onclick="cerrarZoomFondo(event)">
+        <button class="modal-cerrar" onclick="cerrarZoom()" aria-label="Cerrar">&times;</button>
+        <button id="modal-prev" class="modal-flecha izq oculto" onclick="moverFotoZoom(-1)" aria-label="Anterior">‹</button>
+        
+        <div class="modal-contenedor-img">
+            <img id="zoom-img" src="" alt="Vista ampliada" onclick="toggleZoomImagen(event)" onmousemove="moverLupa(event)">
+        </div>
+
+        <button id="modal-next" class="modal-flecha der oculto" onclick="moverFotoZoom(1)" aria-label="Siguiente">›</button>
+        <div id="modal-pie" class="modal-pie"></div>
+    </div>
+
+    <script>
+        const urlGoogleSheet = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQCkuk79Dm0u5WZEGSqKGvj82Qp7Ihl6QUJGidFuyH2vFPfjwr_P-2ojl-DRzKjnlYLO6fElcbJV6iT/pub?output=csv";
+        const numeroWhatsApp = "573000000000"; // Cambia por tu número real
+
+        const estadoProductos = {};
+        let zoomProdIdx = null;
+
+        function construirEnlaceWhatsApp(nombreProducto, colorElegido) {
+            const mensaje = `Hola LUTEMO, me interesa el modelo "${nombreProducto}" en color ${colorElegido}. ¿Me das más información?`;
+            return `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensaje)}`;
+        }
+
+        function actualizarVistaProducto(prodIdx) {
+            const prod = estadoProductos[prodIdx];
+            const colorActual = prod.colores[prod.colorIdx];
+            const fotos = colorActual.fotos;
+            const fotoActual = fotos[prod.fotoIdx];
+
+            const img = document.getElementById(`img-prod-${prodIdx}`);
+            img.style.opacity = 0.4;
+            setTimeout(() => {
+                img.src = fotoActual;
+                img.style.opacity = 1;
+            }, 100);
+
+            const flechaIzq = document.getElementById(`prev-prod-${prodIdx}`);
+            const flechaDer = document.getElementById(`next-prod-${prodIdx}`);
+            const contMiniaturas = document.getElementById(`minis-prod-${prodIdx}`);
+
+            if (fotos.length > 1) {
+                flechaIzq.classList.remove('oculto');
+                flechaDer.classList.remove('oculto');
+                contMiniaturas.classList.remove('oculto');
+                contMiniaturas.innerHTML = fotos.map((url, fIdx) => `
+                    <img 
+                        src="${url}" 
+                        class="miniatura ${fIdx === prod.fotoIdx ? 'activa' : ''}" 
+                        onclick="seleccionarFoto(${prodIdx}, ${fIdx})"
+                        alt="Vista ${fIdx + 1}">
+                `).join('');
+            } else {
+                flechaIzq.classList.add('oculto');
+                flechaDer.classList.add('oculto');
+                contMiniaturas.classList.add('oculto');
+                contMiniaturas.innerHTML = '';
+            }
+
+            const contColores = document.getElementById(`colores-prod-${prodIdx}`);
+            contColores.querySelectorAll('.btn-color').forEach((btn, cIdx) => {
+                btn.classList.toggle('activo', cIdx === prod.colorIdx);
+            });
+
+            const btnWa = document.getElementById(`wa-prod-${prodIdx}`);
+            btnWa.href = construirEnlaceWhatsApp(prod.nombre, colorActual.nombre);
+        }
+
+        function seleccionarColor(prodIdx, colorIdx) {
+            estadoProductos[prodIdx].colorIdx = colorIdx;
+            estadoProductos[prodIdx].fotoIdx = 0;
+            actualizarVistaProducto(prodIdx);
+        }
+
+        function seleccionarFoto(prodIdx, fotoIdx) {
+            estadoProductos[prodIdx].fotoIdx = fotoIdx;
+            actualizarVistaProducto(prodIdx);
+        }
+
+        function moverFoto(prodIdx, direccion) {
+            const prod = estadoProductos[prodIdx];
+            const total = prod.colores[prod.colorIdx].fotos.length;
+            prod.fotoIdx = (prod.fotoIdx + direccion + total) % total;
+            actualizarVistaProducto(prodIdx);
+        }
+
+        function abrirZoom(prodIdx) {
+            zoomProdIdx = prodIdx;
+            document.getElementById('modal-zoom').classList.remove('oculto');
+            document.body.style.overflow = 'hidden';
+            actualizarModalZoom();
+        }
+
+        function cerrarZoom() {
+            zoomProdIdx = null;
+            document.getElementById('modal-zoom').classList.add('oculto');
+            document.getElementById('zoom-img').classList.remove('ampliada');
+            document.body.style.overflow = '';
+        }
+
+        function cerrarZoomFondo(event) {
+            if (event.target.id === 'modal-zoom') cerrarZoom();
+        }
+
+        function actualizarModalZoom() {
+            if (zoomProdIdx === null) return;
+            const prod = estadoProductos[zoomProdIdx];
+            const colorActual = prod.colores[prod.colorIdx];
+            const fotos = colorActual.fotos;
+            const zoomImg = document.getElementById('zoom-img');
+
+            zoomImg.classList.remove('ampliada');
+            zoomImg.style.transformOrigin = 'center center';
+            zoomImg.src = fotos[prod.fotoIdx];
+
+            document.getElementById('modal-pie').textContent =
+                `${prod.nombre} · ${colorActual.nombre} (${prod.fotoIdx + 1}/${fotos.length}) — Haz clic en la imagen para acercar`;
+
+            document.getElementById('modal-prev').classList.toggle('oculto', fotos.length <= 1);
+            document.getElementById('modal-next').classList.toggle('oculto', fotos.length <= 1);
+        }
+
+        function moverFotoZoom(direccion) {
+            if (zoomProdIdx === null) return;
+            moverFoto(zoomProdIdx, direccion);
+            actualizarModalZoom();
+        }
+
+        function toggleZoomImagen(event) {
+            const img = event.currentTarget;
+            const rect = img.getBoundingClientRect();
+            const x = ((event.clientX - rect.left) / rect.width) * 100;
+            const y = ((event.clientY - rect.top) / rect.height) * 100;
+            img.style.transformOrigin = `${x}% ${y}%`;
+            img.classList.toggle('ampliada');
+        }
+
+        function moverLupa(event) {
+            const img = event.currentTarget;
+            if (!img.classList.contains('ampliada')) return;
+            const rect = img.getBoundingClientRect();
+            const x = ((event.clientX - rect.left) / rect.width) * 100;
+            const y = ((event.clientY - rect.top) / rect.height) * 100;
+            img.style.transformOrigin = `${x}% ${y}%`;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (zoomProdIdx === null) return;
+            if (e.key === 'Escape') cerrarZoom();
+            if (e.key === 'ArrowLeft') moverFotoZoom(-1);
+            if (e.key === 'ArrowRight') moverFotoZoom(1);
+        });
+
+        Papa.parse(urlGoogleSheet, {
+            download: true,
+            header: true,
+            complete: function(resultados) {
+                const contenedor = document.getElementById('catalogo-dinamico');
+                contenedor.innerHTML = '';
+
+                resultados.data.forEach((producto, index) => {
+                    if (!producto.Nombre) return;
+
+                    const colores = [];
+                    for (let i = 1; i <= 6; i++) {
+                        const nombreCol = producto[`Color${i}_Nombre`];
+                        const urlCol = producto[`Color${i}_URL`];
+                        if (nombreCol && urlCol) {
+                            const listaFotos = urlCol.split('|').map(u => u.trim()).filter(Boolean);
+                            if (listaFotos.length > 0) {
+                                colores.push({ nombre: nombreCol.trim(), fotos: listaFotos });
+                            }
+                        }
+                    }
+
+                    if (colores.length === 0) return;
+
+                    estadoProductos[index] = {
+                        nombre: producto.Nombre.trim(),
+                        colores: colores,
+                        colorIdx: 0,
+                        fotoIdx: 0
+                    };
+
+                    const botonesHtml = colores.map((c, cIdx) => `
+                        <button class="btn-color ${cIdx === 0 ? 'activo' : ''}" onclick="seleccionarColor(${index}, ${cIdx})">
+                            ${c.nombre}
+                        </button>
+                    `).join('');
+
+                    const htmlProducto = `
+                        <article class="producto">
+                            <div>
+                                <h3 class="producto-nombre">${producto.Nombre}</h3>
+                                <div class="visor-imagen">
+                                    <button id="prev-prod-${index}" class="btn-flecha izq oculto" onclick="moverFoto(${index}, -1)" aria-label="Anterior">‹</button>
+                                    <img id="img-prod-${index}" class="imagen-principal" src="${colores[0].fotos[0]}" alt="${producto.Nombre}" onclick="abrirZoom(${index})">
+                                    <span class="indicador-zoom" aria-hidden="true">🔍</span>
+                                    <button id="next-prod-${index}" class="btn-flecha der oculto" onclick="moverFoto(${index}, 1)" aria-label="Siguiente">›</button>
+                                </div>
+                                <div id="minis-prod-${index}" class="miniaturas oculto"></div>
+                                <div id="colores-prod-${index}" class="colores">${botonesHtml}</div>
+                                <div class="precio">${producto.Precio}</div>
+                                <p class="descripcion">${producto.Descripcion}</p>
+                            </div>
+                            <a id="wa-prod-${index}" class="btn-whatsapp" href="${construirEnlaceWhatsApp(producto.Nombre, colores[0].nombre)}" target="_blank" rel="noopener">
+                                Consultar por WhatsApp
+                            </a>
+                        </article>
+                    `;
+
+                    contenedor.innerHTML += htmlProducto;
+                    actualizarVistaProducto(index);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
